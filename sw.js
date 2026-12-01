@@ -1,9 +1,9 @@
 // Cache per l'uso offline. Cambia VERSIONE a ogni aggiornamento dei file.
-const VERSIONE = 'flpit-presenta-v9';
+const VERSIONE = 'flpit-presenta-v10';
 const FILE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'font/Barlow-500-normal.woff2', 'font/Barlow-700-normal.woff2', 'font/Barlow-800-normal.woff2', 'font/BodoniModa-500-italic.woff2',
-  'img/lampada-giro.jpg', 'img/sette-colori.jpg', 'img/stazione.jpg',
+  'img/sette-colori.jpg', 'img/stazione.jpg',
   ...['mancinis', 'ferro', 'grid-lounge', 'shimara', 'bocasu', 'streets-of-kovai'].map(n => `img/clienti/${n}.jpg`),
   ...['passa-1', 'passa-2', 'passa-3', 'torna-1', 'torna-2', 'accende', 'giro', 'appoggia-1', 'appoggia-2', 'rosso', 'chiama', 'chiamata',
     'carta-1', 'carta-2', 'colore', 'tocco', 'scelta', 'scompone', 'impila', 'salva'].map(n => `audio/${n}.wav`),

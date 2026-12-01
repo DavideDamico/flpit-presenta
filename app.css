@@ -206,9 +206,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .a-vassoio{fill:var(--tavolo-2);stroke:var(--crema-3);stroke-width:1.5}
 
 /* ================= 03 Ecco ================= */
-.s-ecco{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
-.foto-ecco{margin:0;width:100%;max-width:760px;aspect-ratio:1254/730;max-height:100%;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.foto-ecco img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ================= 04 Funziona ================= */
 .passi{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -414,8 +411,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .s-vantaggi,.s-fiducia{grid-template-rows:auto minmax(0,1fr) auto}
   .carte,.fiducia{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;-webkit-overflow-scrolling:touch}
   .s-faq,.s-passo{grid-template-rows:auto minmax(0,1fr)}
-  .s-ecco{grid-template-columns:minmax(0,1fr)}
-  .s-ecco .visivo{align-content:start}
   .numeri{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){

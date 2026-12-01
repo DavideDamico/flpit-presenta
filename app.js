@@ -116,7 +116,7 @@
   $$('[data-lampada]').forEach(s => { const k = s.dataset.lampada; L[k] = creaLampada({ nome: k === 'nome' || k === 'hero', cls: k === 'nome' ? 'solo-nome' : '' }); s.appendChild(L[k]); });
 
   /* ---------------- Percorsi ---------------- */
-  const TUTTE = ['benvenuto', 'domanda', 'ecco', 'funziona', 'sala', 'vantaggi', 'atmosfera', 'tecnica', 'stazione', 'nome', 'fiducia', 'faq', 'passo'];
+  const TUTTE = ['benvenuto', 'domanda', 'funziona', 'sala', 'vantaggi', 'atmosfera', 'tecnica', 'stazione', 'nome', 'fiducia', 'faq', 'passo'];
   const scenaEl = id => $(`.scena[data-scena="${id}"]`);
   const titoloScena = id => scenaEl(id).dataset.titolo;
 
@@ -320,13 +320,14 @@
     esce(el) { ferma($('.attesa', el)); }
   };
 
-  /* 03 Ecco Flpit */
-  SCENE.ecco = {
-    entra(el) { anima($('.foto-ecco img', el), [{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 1800, delay: 300 }); }
-  };
-
   /* 04 Come funziona: la lampada si gira col dito */
-  const flip = { rossa: false, rot: 0, trascina: null, anelli: [], toccata: false, spinta: null };
+  // gen: numero del giro in corso. Un tocco durante un giro lo interrompe: il giro vecchio non deve più scrivere l'angolo finale.
+  const flip = { rossa: false, rot: 0, trascina: null, anelli: [], toccata: false, spinta: null, gen: 0 };
+  function angoloVisto() { // angolo che si vede adesso, anche a metà di un'animazione
+    const t = getComputedStyle(L.flip).transform; if (!t || t === 'none') return 0;
+    const m = new DOMMatrixReadOnly(t); return Math.atan2(m.b, m.a) * 180 / Math.PI;
+  }
+  function fermaGiro() { flip.gen++; const g = angoloVisto(); ferma(L.flip); flip.rot = g; L.flip.style.transform = `rotate(${g}deg)`; }
   function accendiPasso(n) { $$('.s-funziona .passi li').forEach(li => li.classList.toggle('acceso', +li.dataset.passo <= n)); }
   function impostaRossa(si, conEffetti) {
     const l = L.flip, el = scenaEl('funziona');
@@ -352,14 +353,16 @@
   }
   function ruota(gradi) { flip.rot = gradi; L.flip.style.transform = `rotate(${gradi}deg)`; const g = ((gradi % 360) + 360) % 360; impostaRossa(g > 90 && g < 270, true); }
   function completaGiro(verso) {
-    const da = flip.rot, a = verso;
+    const da = flip.rot, a = Math.round(verso / 180) * 180; // si ferma sempre dritta: 0° o 180°, mai storta
+    const gen = ++flip.gen;
     const dur = Math.max(380, Math.abs(a - da) / 180 * MOTO.cinema);
     if (Math.abs(a - da) > 30) suona('giro');
     const an = anima(L.flip, [{ transform: `rotate(${da}deg)` }, { transform: `rotate(${a}deg)` }], { duration: dur, easing: MOTO.gira, fill: 'forwards' });
     const passi = Math.max(1, Math.round(dur / 16)); let k = 0;
-    const tick = () => { k++; const g = da + (a - da) * (k / passi); const n = ((g % 360) + 360) % 360; impostaRossa(n > 90 && n < 270, true); if (k < passi) requestAnimationFrame(tick); };
+    const tick = () => { if (gen !== flip.gen) return; k++; const g = da + (a - da) * (k / passi); const n = ((g % 360) + 360) % 360; impostaRossa(n > 90 && n < 270, true); if (k < passi) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     finito(an).then(() => {
+      if (gen !== flip.gen) return; // giro interrotto da un nuovo tocco
       const fine = ((a % 360) + 360) % 360;
       if (an) an.cancel();
       flip.rot = fine; L.flip.style.transform = `rotate(${fine}deg)`;
@@ -371,7 +374,7 @@
   (function () {
     const zona = $('#flip-zona');
     zona.addEventListener('pointerdown', e => {
-      ferma(L.flip); clearTimeout(flip.spinta);
+      clearTimeout(flip.spinta); fermaGiro(); // parte dall'angolo che si vede, non da quello di partenza del giro interrotto
       flip.trascina = { y: e.clientY, x: e.clientX, da: flip.rot, mosso: false, alt: zona.getBoundingClientRect().height };
       try { zona.setPointerCapture(e.pointerId); } catch (er) {}
       if (!flip.toccata) accendiPasso(1);
@@ -387,9 +390,10 @@
     const fine = () => {
       const t = flip.trascina; if (!t) return;
       flip.trascina = null;
-      if (!t.mosso) { completaGiro(t.da + 180); return; }
-      const delta = flip.rot - t.da;
-      completaGiro(Math.abs(delta) > 70 ? t.da + Math.sign(delta) * 180 : t.da);
+      const base = Math.round(t.da / 180) * 180; // posizione dritta più vicina
+      if (!t.mosso) { completaGiro(base + 180); return; }
+      const delta = flip.rot - base;
+      completaGiro(Math.abs(delta) > 70 ? base + Math.sign(delta) * 180 : base);
     };
     zona.addEventListener('pointerup', fine);
     zona.addEventListener('pointercancel', fine);
@@ -397,7 +401,7 @@
   SCENE.funziona = {
     entra(el) {
       const badge = $('.badge-campanello', el), inv = $('#invito-vera');
-      ferma(L.flip); ferma(badge); flip.anelli.forEach(a => a && a.cancel()); flip.anelli = [];
+      flip.gen++; ferma(L.flip); ferma(badge); flip.anelli.forEach(a => a && a.cancel()); flip.anelli = [];
       flip.rossa = false; L.flip.classList.remove('rossa'); flip.rot = 0; L.flip.style.transform = ''; flip.toccata = false;
       badge.style.opacity = ''; badge.style.transform = '';
       ferma(inv); inv.style.opacity = ''; inv.style.transform = ''; accendiPasso(-1);
@@ -410,7 +414,7 @@
         anima(L.flip, [{ transform: 'rotate(0)' }, { transform: 'rotate(16deg)' }, { transform: 'rotate(0)' }], { duration: 900, easing: MOTO.gira, fill: 'none' });
       }, 2600);
     },
-    esce() { clearTimeout(flip.spinta); flip.anelli.forEach(a => a && a.cancel()); flip.anelli = []; }
+    esce() { flip.gen++; clearTimeout(flip.spinta); flip.anelli.forEach(a => a && a.cancel()); flip.anelli = []; }
   };
 
   /* 05 La sala in servizio */
@@ -582,7 +586,7 @@
   };
 
   /* 07 Atmosfera: i 7 colori della stazione */
-  const COLORI = [['Bianca', '#fff1d6'], ['Gialla', '#ffc24a'], ['Verde', '#4ad66b'], ['Azzurra', '#3aa7ff'], ['Viola', '#a65cff'], ['Rosa', '#ff6fb5'], ['Rossa', '#ff3b2f']];
+  const COLORI = [['Bianca', '#fff1d6'], ['Gialla', '#ffc24a'], ['Verde', '#4ad66b'], ['Azzurra', '#3aa7ff'], ['Viola', '#a65cff'], ['Rosa', '#ff6fb5']]; // il rosso resta solo il segnale di servizio (Davide)
   $('#colori').innerHTML = COLORI.map(([n, c]) => `<button type="button" style="--col:${c}" data-colore="${n}" aria-label="Luce ${n.toLowerCase()}" aria-pressed="false"></button>`).join('');
   function impostaColore(nome, suono) {
     const c = (COLORI.find(x => x[0] === nome) || COLORI[1])[1];
