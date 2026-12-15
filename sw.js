@@ -1,5 +1,5 @@
 // Cache per l'uso offline. Cambia VERSIONE a ogni aggiornamento dei file.
-const VERSIONE = 'flpit-presenta-v10';
+const VERSIONE = 'flpit-presenta-v11';
 const FILE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'font/Barlow-500-normal.woff2', 'font/Barlow-700-normal.woff2', 'font/Barlow-800-normal.woff2', 'font/BodoniModa-500-italic.woff2',

@@ -183,6 +183,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .attesa{position:relative;width:100%;max-width:640px;aspect-ratio:4/3;max-height:100%;border-radius:28px;background:var(--tavolo);overflow:hidden}
 .attesa svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;overflow:visible}
 .attesa svg g,.attesa svg circle,.attesa svg path{transform-box:fill-box;transform-origin:center}
+@media (min-aspect-ratio:1/1){.s-domanda .titolo{font-size:clamp(34px,4.8vmin + 1vw,84px)}} /* «Nessuno lo vede.» su una riga */
 .a-pass rect{fill:var(--tavolo-3)}
 .a-pass text{fill:var(--crema-3);font:700 10px var(--f-titolo);letter-spacing:.16em;text-transform:uppercase;text-anchor:middle}
 .a-sfondo{opacity:.45}
@@ -196,14 +197,21 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .a-ospite ellipse{fill:#5b5145}
 .a-ospite .a-testa{fill:#8f8170}
 .a-ospite.chiama ellipse{fill:#6a5e50}
-.a-braccio{fill:none;stroke:#6a5e50;stroke-width:6;stroke-linecap:round}
-.a-bolla{fill:var(--crema)}
-.a-mano use{stroke:var(--notte);stroke-width:2}
-.a-onda{fill:none;stroke:var(--ambra);stroke-width:2;opacity:0}
-.a-sguardo{fill:none;stroke:url(#g-sguardo);stroke-width:2.5;stroke-dasharray:6 6;stroke-linecap:round}
-.a-corpo{fill:var(--crema)}
-.a-cameriere use{stroke:var(--notte);stroke-width:2.2}
+.a-braccio{fill:none;stroke:#7a6c5c;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+.a-palmo{fill:#dcc8aa}
+.attesa svg .a-saluta,.attesa svg .a-agita{transform-box:view-box;transform-origin:226px 112px}
+.a-segno{fill:none;stroke:var(--ambra);stroke-width:2.2;stroke-linecap:round;opacity:0}
+.a-orologio circle{fill:var(--tavolo-2);stroke:var(--crema-3);stroke-width:1.6}
+.a-orologio path{fill:none;stroke:var(--crema-2);stroke-width:1.8;stroke-linecap:round}
+.attesa svg .a-lancetta{transform-origin:50% 100%}
+.attesa svg .a-cameriere{transform-box:view-box;transform-origin:0 0}
+.a-vista{fill:url(#g-vista)}
+.a-spalle{fill:var(--crema)}
+.a-braccio-c{fill:none;stroke:#e4ddd1;stroke-width:6;stroke-linecap:round}
+.a-capo{fill:#3b322a}
 .a-vassoio{fill:var(--tavolo-2);stroke:var(--crema-3);stroke-width:1.5}
+.a-bicchiere{fill:rgba(248,246,242,.2);stroke:var(--crema-2);stroke-width:1.2}
+.a-porta{fill:none;stroke:var(--crema-3);stroke-width:3;stroke-linecap:round;opacity:.7}
 
 /* ================= 03 Ecco ================= */
 
@@ -352,17 +360,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .btn-video:nth-child(2){background:var(--tavolo-2);color:var(--crema)}
 .btn-video svg{fill:currentColor;stroke:none}
 
-/* ================= 12 FAQ ================= */
-.s-faq{align-items:start}
-.s-faq .testo{align-self:center}
-.faq{display:flex;flex-direction:column;justify-content:safe center;gap:10px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;align-self:stretch;padding:4px}
-.faq details{flex:none;background:var(--tavolo-2);border-radius:18px;overflow:hidden}
-.faq summary{list-style:none;cursor:pointer;min-height:60px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:clamp(17px,.8vmin + .8vw,21px)}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary svg{margin-left:auto;color:var(--oro);transition:transform 280ms var(--entra)}
-.faq details[open] summary svg{transform:rotate(180deg)}
-.faq details p{margin:0;padding:0 18px 18px;color:var(--crema-2);font-size:clamp(16px,.6vmin + .7vw,19px);line-height:1.45}
-
 /* ================= 13 Passo ================= */
 .conferma{display:grid;justify-items:center;text-align:center;gap:clamp(16px,3vmin,28px)}
 .conferma-lampada{position:relative;display:grid;place-items:center;padding:3vmin 8vmin}
@@ -410,7 +407,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .benv-titolo{font-size:clamp(30px,8vw,72px)}
   .s-vantaggi,.s-fiducia{grid-template-rows:auto minmax(0,1fr) auto}
   .carte,.fiducia{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .s-faq,.s-passo{grid-template-rows:auto minmax(0,1fr)}
+  .s-passo{grid-template-rows:auto minmax(0,1fr)}
   .numeri{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){

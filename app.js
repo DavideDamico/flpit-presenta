@@ -116,7 +116,7 @@
   $$('[data-lampada]').forEach(s => { const k = s.dataset.lampada; L[k] = creaLampada({ nome: k === 'nome' || k === 'hero', cls: k === 'nome' ? 'solo-nome' : '' }); s.appendChild(L[k]); });
 
   /* ---------------- Percorsi ---------------- */
-  const TUTTE = ['benvenuto', 'domanda', 'funziona', 'sala', 'vantaggi', 'atmosfera', 'tecnica', 'stazione', 'nome', 'fiducia', 'faq', 'passo'];
+  const TUTTE = ['benvenuto', 'domanda', 'funziona', 'sala', 'vantaggi', 'atmosfera', 'tecnica', 'stazione', 'nome', 'fiducia', 'passo'];
   const scenaEl = id => $(`.scena[data-scena="${id}"]`);
   const titoloScena = id => scenaEl(id).dataset.titolo;
 
@@ -292,7 +292,9 @@
     vai(1);
   }
 
-  /* 02 La domanda: tavolo visto dall'alto, un ospite alza la mano, il cameriere si allontana senza vederlo */
+  /* 02 L'attesa: un ospite alza la mano; il cameriere passa nel corridoio guardando verso la cucina e non lo vede.
+     Il giro del cameriere dura GIRO_ATTESA; l'ospite si sbraccia proprio mentre il cameriere gli passa accanto. */
+  const GIRO_ATTESA = 6400;
   SCENE.domanda = {
     entra(el) {
       ferma($('.attesa', el));
@@ -301,20 +303,27 @@
       anima($('.a-sfondo', el), [{ opacity: 0 }, { opacity: .45 }], { delay: 400, duration: MOTO.cinema });
       $$('.a-posto', el).forEach((p, k) => anima(p, [pop, su], { delay: 500 + k * 90, duration: 520 }));
       $$('.a-ospite', el).forEach((p, k) => anima(p, [pop, su], { delay: 800 + k * 110, duration: 520 }));
-      const mano = $('.a-mano', el), sguardo = $('.a-sguardo', el), cam = $('.a-cameriere', el);
-      anima(mano, [pop, su], { delay: 1300, duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-      anima($('.a-mano-icona', el), [{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { delay: 1900, duration: 1100, iterations: Infinity, easing: 'ease-in-out', fill: 'none' });
-      anima($('.a-onda', el), [{ opacity: .8, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(2.1)' }], { delay: 1900, duration: 1400, iterations: Infinity, fill: 'none' });
-      anima(sguardo, [{ opacity: 0 }, { opacity: 1 }], { delay: 1600, duration: MOTO.scena });
-      anima(sguardo, [{ strokeDashoffset: 0 }, { strokeDashoffset: -24 }], { duration: 900, iterations: Infinity, easing: 'linear', fill: 'none' });
-      anima(cam, [{ opacity: 0 }, { opacity: 1 }], { delay: 600, duration: MOTO.scena });
-      anima(cam, [
-        { transform: 'translate(0,0)', opacity: 1, offset: 0 },
-        { transform: 'translate(34px,58px)', opacity: 1, offset: .62 },
-        { transform: 'translate(46px,82px)', opacity: 0, offset: .86 },
-        { transform: 'translate(0,0)', opacity: 0, offset: .9 },
-        { transform: 'translate(0,0)', opacity: 1, offset: 1 }
-      ], { delay: 1500, duration: 6400, iterations: Infinity, easing: 'linear', fill: 'none' });
+      anima($('.a-mano', el), [pop, su], { delay: 1300, duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+      // il braccio va a destra e a sinistra; i segni di movimento si accendono dal lato verso cui va
+      const SALUTO = 1000;
+      anima($('.a-saluta', el), [{ transform: 'rotate(-18deg)' }, { transform: 'rotate(18deg)' }, { transform: 'rotate(-18deg)' }], { delay: 1800, duration: SALUTO, iterations: Infinity, easing: 'ease-in-out', fill: 'none' });
+      anima($('.a-segno.sx', el), [{ opacity: .9 }, { opacity: 0 }, { opacity: 0 }, { opacity: .9 }], { delay: 1800, duration: SALUTO, iterations: Infinity, fill: 'none' });
+      anima($('.a-segno.dx', el), [{ opacity: 0 }, { opacity: .9 }, { opacity: 0 }], { delay: 1800, duration: SALUTO, iterations: Infinity, fill: 'none' });
+      anima($('.a-orologio', el), [pop, su], { delay: 1700, duration: 520 });
+      anima($('.a-lancetta', el), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { delay: 1700, duration: 3200, iterations: Infinity, easing: 'linear', fill: 'none' });
+      // cameriere: disegnato già oltre l'ospite (è lo stato fermo con «Riduci movimento»); il giro parte da sopra la sala
+      const inizio = 1500;
+      anima($('.a-cameriere', el), [
+        { transform: 'translate(0,-310px)', offset: 0 },
+        { transform: 'translate(0,110px)', offset: .8 },
+        { transform: 'translate(0,-310px)', offset: .8001 },
+        { transform: 'translate(0,-310px)', offset: 1 }
+      ], { delay: inizio, duration: GIRO_ATTESA, iterations: Infinity, easing: 'linear', fill: 'backwards' });
+      // passa accanto all'ospite a circa il 44% del giro: lì il braccio si agita più forte e più in fretta
+      const forte = [{ transform: 'rotate(0deg)', offset: 0 }, { transform: 'rotate(0deg)', offset: .3 }];
+      for (let k = 0; k < 6; k++) forte.push({ transform: `rotate(${k % 2 ? 16 : -16}deg)`, offset: .33 + k * .035 });
+      forte.push({ transform: 'rotate(0deg)', offset: .56 }, { transform: 'rotate(0deg)', offset: 1 });
+      anima($('.a-agita', el), forte, { delay: inizio, duration: GIRO_ATTESA, iterations: Infinity, easing: 'ease-in-out', fill: 'none' });
       dopo(() => { if (percorso[idx] === 'domanda') suona('chiama'); }, 1300);
     },
     esce(el) { ferma($('.attesa', el)); }
@@ -845,31 +854,7 @@
   $('#lettore [data-chiudi]').addEventListener('click', chiudiVideo);
   $('#video').addEventListener('ended', chiudiVideo);
 
-  /* 12 Domande frequenti (solo informazioni che puoi dare a qualsiasi cliente) */
-  const FAQ = [
-    ['Serve il Wi-Fi o un\'app?', 'No. La lampada funziona da sola: il cliente la gira e il segnale si vede da lontano.'],
-    ['Quanto dura la carica?', 'Circa 24 ore. A fine serata le lampade si rimettono sulla stazione.'],
-    ['Quante lampade ricarica la stazione?', 'Fino a 25 insieme, impilate una sull\'altra.'],
-    ['E se si rompe?', 'C\'è la garanzia di un anno: basta una foto o un breve video del problema e Flpit sostituisce il pezzo difettoso.'],
-    ['Quanto ci mette ad arrivare?', 'Circa 3 settimane dalla conferma dell\'ordine, logo compreso. Se serve prima c\'è la spedizione express.'],
-    ['Ci sono costi di dogana all\'arrivo?', 'No: la spedizione comprende sdoganamento e dazi. Per gli aspetti fiscali vale il parere del vostro commercialista.'],
-    ['Ho un locale piccolo.', 'Ci sono bundle da 10, 15 e 20 lampade, sempre con la stazione.'],
-    ['Si può mettere il nostro logo?', 'Sì, di norma sugli ordini da 25 lampade. Per quantità più piccole lo verifico con Flpit.']
-  ];
-  $('#faq').innerHTML = FAQ.map(([d, r]) => `<details><summary>${esc(d)}<svg><use href="#i-freccia-giu"/></svg></summary><p>${esc(r)}</p></details>`).join('');
-  $('#faq').addEventListener('toggle', e => {
-    const d = e.target; if (!d.open) return;
-    $$('#faq details').forEach(x => { if (x !== d) x.open = false; });
-    anima($('p', d), [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: MOTO.ui });
-    suona('tocco');
-  }, true);
-  SCENE.faq = {
-    entra(el) {
-      $$('#faq details').forEach((d, k) => { d.open = false; anima(d, [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { delay: 380 + k * 60 }); });
-    }
-  };
-
-  /* 13 Adesso tocca a voi: il cliente conferma che si procede con l'ordine (i dati li prende Davide con la sua app) */
+  /* 12 Adesso tocca a voi: il cliente conferma che si procede con l'ordine (i dati li prende Davide con la sua app) */
   SCENE.passo = {
     entra(el) {
       const l = L.fine, btn = $('#btn-conferma');

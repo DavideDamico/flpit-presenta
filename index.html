@@ -46,7 +46,6 @@
   <symbol id="i-galleria" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="2"/><rect x="13.5" y="4.5" width="7" height="15" rx="2"/></symbol>
   <symbol id="i-occhio" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-mondo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/></symbol>
-  <symbol id="i-freccia-giu" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
 </svg>
 
 <!-- ================= PREPARAZIONE (solo per te) ================= -->
@@ -110,28 +109,27 @@
       </div>
     </section>
 
-    <!-- 02 La domanda -->
-    <section class="scena s-domanda" data-scena="domanda" data-titolo="La domanda">
+    <!-- 02 L'attesa -->
+    <section class="scena s-domanda" data-scena="domanda" data-titolo="L'attesa">
       <div class="testo">
-        <p class="occhiello" data-in>Una domanda</p>
-        <h2 class="titolo"><span class="riga"><span>Come vi chiamano</span></span><span class="riga"><span><em>i clienti</em></span></span><span class="riga"><span>quando hanno bisogno?</span></span></h2>
-        <p class="sotto" data-in>Capita che aspettino, o che si sbraccino per farsi vedere?</p>
+        <p class="occhiello" data-in>Ogni sera, in ogni sala</p>
+        <h2 class="titolo"><span class="riga"><span>Il cliente</span></span><span class="riga"><span><em>alza la mano.</em></span></span><span class="riga"><span>Nessuno lo vede.</span></span></h2>
+        <p class="sotto" data-in>Non è distrazione: il cameriere ha le mani piene e altri tavoli da seguire. Intanto il cliente aspetta.</p>
       </div>
       <div class="visivo">
         <div class="attesa" aria-hidden="true">
-          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="40 24 340 255" preserveAspectRatio="xMidYMid meet">
             <defs>
-              <linearGradient id="g-sguardo" gradientUnits="userSpaceOnUse" x1="252" y1="104" x2="300" y2="146">
-                <stop offset="0" stop-color="#d4a54a" stop-opacity=".95"/><stop offset="1" stop-color="#d4a54a" stop-opacity="0"/>
+              <linearGradient id="g-vista" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffc85a" stop-opacity=".4"/><stop offset="1" stop-color="#ffc85a" stop-opacity="0"/>
               </linearGradient>
             </defs>
-            <g class="a-pass"><rect x="0" y="268" width="400" height="32"/><text x="200" y="289">Cucina</text></g>
             <!-- altri tavoli della sala, in secondo piano -->
             <g class="a-sfondo">
-              <circle class="a-piano" cx="340" cy="62" r="30"/><circle class="a-piatto" cx="326" cy="58" r="8"/><circle class="a-piatto" cx="354" cy="66" r="8"/>
-              <circle class="a-candela" cx="340" cy="62" r="3"/>
-              <circle class="a-piano" cx="52" cy="236" r="24"/><circle class="a-piatto" cx="44" cy="230" r="7"/><circle class="a-piatto" cx="60" cy="242" r="7"/>
-              <circle class="a-candela" cx="52" cy="236" r="2.5"/>
+              <circle class="a-piano" cx="40" cy="40" r="26"/><circle class="a-piatto" cx="30" cy="36" r="7"/><circle class="a-piatto" cx="50" cy="44" r="7"/>
+              <circle class="a-candela" cx="40" cy="40" r="2.5"/>
+              <circle class="a-piano" cx="60" cy="216" r="24"/><circle class="a-piatto" cx="52" cy="210" r="7"/><circle class="a-piatto" cx="68" cy="222" r="7"/>
+              <circle class="a-candela" cx="60" cy="216" r="2.5"/>
             </g>
             <!-- tavolo visto dall'alto -->
             <g class="a-tavolo">
@@ -148,18 +146,21 @@
             <g class="a-ospite"><ellipse cx="56" cy="128" rx="10" ry="19"/><circle class="a-testa" cx="59" cy="128" r="8.5"/></g>
             <g class="a-ospite"><ellipse cx="140" cy="210" rx="19" ry="10"/><circle class="a-testa" cx="140" cy="207" r="8.5"/></g>
             <g class="a-ospite chiama"><ellipse cx="224" cy="128" rx="10" ry="19"/><circle class="a-testa" cx="221" cy="128" r="8.5"/></g>
-            <!-- la mano alzata e lo sguardo che non arriva -->
-            <path class="a-sguardo" d="M256 108 L304 150"/>
+            <!-- l'ospite alza il braccio e lo muove a destra e a sinistra per chiamare (di più quando il cameriere passa); intanto il tempo passa -->
             <g class="a-mano">
-              <path class="a-braccio" d="M228 114 L240 98"/>
-              <circle class="a-onda" cx="246" cy="88" r="15"/>
-              <g class="a-mano-icona"><circle class="a-bolla" cx="246" cy="88" r="15"/><use href="#i-mano" x="236" y="78" width="20" height="20"/></g>
+              <path class="a-segno sx" d="M223.2 80.1 A32 32 0 0 1 229.9 80.2 M221.0 71.3 A41 41 0 0 1 229.6 71.2"/><path class="a-segno dx" d="M254.5 97.5 A32 32 0 0 1 256.9 103.7 M263.2 94.7 A41 41 0 0 1 265.9 102.8"/>
+              <g class="a-saluta"><g class="a-agita"><path class="a-braccio" d="M226 113 L238 103 L243 87"/><circle class="a-palmo" cx="244" cy="83" r="6"/></g></g>
             </g>
-            <!-- il cameriere, di spalle, si allontana verso la cucina -->
+            <g class="a-orologio"><circle cx="252" cy="168" r="12"/><path class="a-tacche" d="M252 158.5 L252 160 M261.5 168 L260 168 M252 177.5 L252 176 M242.5 168 L244 168"/><path class="a-lancetta" d="M252 168 L252 160.5"/><path d="M252 168 L256 171"/></g>
+            <!-- il cameriere passa nel corridoio guardando avanti, verso la cucina: la mano resta fuori dal suo sguardo -->
             <g class="a-cameriere">
-              <circle class="a-vassoio" cx="331" cy="146" r="7"/>
-              <circle class="a-corpo" cx="314" cy="156" r="15"/><use href="#i-staff" x="304" y="146" width="20" height="20"/>
+              <path class="a-vista" d="M322 222 L294 300 Q322 312 350 300 Z"/>
+              <path class="a-braccio-c" d="M306 210 L303 222"/><path class="a-braccio-c" d="M338 210 L343 226"/>
+              <ellipse class="a-spalle" cx="322" cy="208" rx="21" ry="10"/>
+              <circle class="a-vassoio" cx="344" cy="236" r="12"/><circle class="a-bicchiere" cx="340" cy="232" r="3.5"/><circle class="a-bicchiere" cx="349" cy="239" r="3.5"/><circle class="a-bicchiere" cx="338" cy="242" r="3"/>
+              <circle class="a-capo" cx="322" cy="211" r="8.5"/>
             </g>
+            <g class="a-pass"><rect x="0" y="250" width="400" height="50"/><text x="190" y="269">Cucina</text><path class="a-porta" d="M300 250 L344 250"/></g>
           </svg>
         </div>
       </div>
@@ -316,15 +317,6 @@
       <div class="video-scelta" data-in data-no-swipe>
         <button type="button" class="btn-video" data-video="video/flpit-video.mp4"><svg><use href="#i-play"/></svg>Guarda il video</button>
       </div>
-    </section>
-
-    <!-- 12 Domande frequenti -->
-    <section class="scena s-faq" data-scena="faq" data-titolo="Domande frequenti">
-      <div class="testo">
-        <p class="occhiello" data-in>Domande</p>
-        <h2 class="titolo"><span class="riga"><span>Domande</span></span><span class="riga"><span><em>frequenti.</em></span></span></h2>
-      </div>
-      <div class="faq" id="faq" data-no-swipe></div>
     </section>
 
     <!-- 13 Adesso tocca a voi -->
