@@ -113,10 +113,12 @@
     return d;
   }
   const L = {};
-  $$('[data-lampada]').forEach(s => { const k = s.dataset.lampada; L[k] = creaLampada({ nome: k === 'nome' || k === 'hero', cls: k === 'nome' ? 'solo-nome' : '' }); s.appendChild(L[k]); });
+  $$('[data-lampada]').forEach(s => { const k = s.dataset.lampada; L[k] = creaLampada({ nome: k === 'nome' || k === 'hero' || k === 'fine', cls: k === 'nome' ? 'solo-nome' : '' }); s.appendChild(L[k]); });
 
   /* ---------------- Percorsi ---------------- */
-  const TUTTE = ['benvenuto', 'domanda', 'funziona', 'sala', 'vantaggi', 'atmosfera', 'tecnica', 'stazione', 'nome', 'fiducia', 'passo'];
+  const TUTTE = ['benvenuto', 'domanda', 'funziona', 'sala', 'atmosfera', 'tecnica', 'stazione', 'nome', 'vantaggi', 'passo'];
+  // parole scritte sopra le barre in alto (scelte da Davide); la prima e le ultime restano senza
+  const ETICHETTE = { domanda: 'Disagio', funziona: 'Girala', sala: 'Tavoli', atmosfera: 'Colore', tecnica: 'Componenti', stazione: 'Ricarica', nome: 'Logo', vantaggi: 'Vantaggi' };
   const scenaEl = id => $(`.scena[data-scena="${id}"]`);
   const titoloScena = id => scenaEl(id).dataset.titolo;
 
@@ -152,10 +154,25 @@
   }
 
   function aggiornaBarra() {
-    $('#avanzamento').innerHTML = percorso.map((_, k) => `<i class="${k < idx ? 'fatto' : k === idx ? 'ora' : ''}"></i>`).join('');
+    $('#avanzamento').innerHTML = percorso.map((id, k) => `<i class="${k < idx ? 'fatto' : k === idx ? 'ora' : ''}">${ETICHETTE[id] ? `<b>${ETICHETTE[id]}</b>` : ''}</i>`).join('');
+    adattaEtichette();
     $('#btn-indietro').disabled = idx === 0;
     $('#btn-avanti').disabled = idx === percorso.length - 1;
   }
+
+  // Le parole devono stare sopra la propria barra: se la più lunga non ci sta si rimpicciolisce il corpo;
+  // sotto i 7px (telefono) si mostra solo la parola della scena in corso.
+  function adattaEtichette() {
+    const av = $('#avanzamento'); if (!av || !av.offsetWidth) return;
+    av.classList.remove('stretta'); av.style.removeProperty('--et');
+    let r = Infinity;
+    $$('#avanzamento b').forEach(b => { r = Math.min(r, (b.parentElement.offsetWidth - 2) / b.scrollWidth); });
+    if (r === Infinity) return;
+    const corpo = Math.min(11, 10 * r);
+    if (corpo < 7) av.classList.add('stretta'); else av.style.setProperty('--et', corpo.toFixed(1) + 'px');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(adattaEtichette));
+  if (document.fonts) document.fonts.ready.then(adattaEtichette);
 
   function origineCerchio(el) {
     const l = el && el.querySelector('.lampada');
@@ -575,18 +592,22 @@
     esce() { sala.gen++; clearInterval(sala.timer); if (sala.anim) sala.anim.cancel(); }
   };
 
-  /* 06 Vantaggi: carte che si girano */
+  /* 09 Vantaggi (con le garanzie della vecchia «Perché Flpit»): carte che si girano; il quarto testo, se c'è, chiude il retro in evidenza */
   const VANTAGGI = [
     ['i-tempo', 'Meno attese', 'I clienti non devono cercare lo sguardo del cameriere: girano la lampada e basta.'],
     ['i-staff', 'Meno giri a vuoto', 'Lo staff vede a colpo d\'occhio chi ha bisogno e va dritto al tavolo giusto.'],
-    ['i-tavolo', 'Tavoli che si liberano prima', 'Ordini e conto arrivano quando servono: la serata scorre meglio.'],
+    ['i-tavolo', 'Tavoli che si liberano prima', 'Ordini e conto arrivano subito: il tavolo si libera prima.', 'Più tavoli serviti ogni giorno, più incasso.'],
     ['i-luce', 'Atmosfera curata', 'Una luce calda su ogni tavolo, nel colore che preferite.'],
     ['i-candela', 'Sostituisce candele e lumini', 'LED ricaricabile: si compra una volta, invece di ricomprare candele.'],
-    ['i-nowifi', 'Nessuna app, nessun Wi-Fi', 'Funziona da sola: niente da installare, niente da collegare.']
+    ['i-nowifi', 'Nessuna app, nessun Wi-Fi', 'Funziona da sola: niente da installare, niente da collegare.'],
+    // dalla vecchia scena «Perché Flpit» (unite da Davide; tolta «Progettata in Australia»)
+    ['i-scudo', 'Garanzia di un anno e supporto', 'Basta una foto o un breve video del problema: Flpit sostituisce il pezzo. E avete una persona di riferimento in Italia, anche dopo l\'acquisto.'],
+    ['i-camion', 'Circa 3 settimane, dogana inclusa', 'Dalla conferma dell\'ordine, logo compreso. La spedizione comprende già sdoganamento e dazi.'],
+    ['i-megafono', 'Un post per voi', 'Dopo l\'acquisto Flpit pubblica un post dedicato al vostro locale sul suo profilo principale: quasi 10.000 follower e quasi 10 milioni di visualizzazioni.']
   ];
   $('#carte').innerHTML = VANTAGGI.map(v => `<button type="button" class="carta" data-no-swipe aria-label="${esc(v[1])}">
       <span class="faccia"><svg><use href="#${v[0]}"/></svg><b>${esc(v[1])}</b></span>
-      <span class="faccia retro"><span>${esc(v[2])}</span></span></button>`).join('');
+      <span class="faccia retro"><span>${esc(v[2])}${v[3] ? `<strong>${esc(v[3])}</strong>` : ''}</span></span></button>`).join('');
   $('#carte').addEventListener('click', e => { const c = e.target.closest('.carta'); if (c) { c.classList.toggle('girata'); suona('carta'); } });
   SCENE.vantaggi = {
     entra(el) {
@@ -734,7 +755,7 @@
     esce(el) { $$('#piramide i').forEach(ferma); ferma($('.foto-stazione', el)); }
   };
 
-  // Nome del locale stampato sul corpo della lampada (scena 1 e scena 10); senza nome resta solo il marchio
+  // Nome del locale stampato sul corpo della lampada (scene Benvenuto, Il vostro nome, Adesso tocca a voi); senza nome resta solo il marchio
   function stampaNome(l, testo) {
     const st = $('.nome-stampa', l); if (!st) return;
     const n = (testo || '').trim();
@@ -757,15 +778,16 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(riadattaNomi); // misure giuste anche se il font arriva dopo
 
   /* 10 Il vostro nome sulla lampada (logo facoltativo) */
-  function disegnaNome() {
-    const st = $('.nome-stampa', L.nome);
+  // Logo (se caricato) o nome del locale sulla lampada l; vale anche per la lampada dell'ultima scena
+  function disegnaNome(l = L.nome) {
+    const st = $('.nome-stampa', l);
     if (pres.scelte.logo) {
-      st.hidden = false; L.nome.classList.add('con-nome');
+      st.hidden = false; l.classList.add('con-nome');
       st.innerHTML = `<img src="${pres.scelte.logo}" alt="Logo del locale">`;
     } else {
-      stampaNome(L.nome, (prep.nome || '').trim() || 'Il vostro locale');
+      stampaNome(l, (prep.nome || '').trim() || 'Il vostro locale');
     }
-    $('#btn-togli-logo').hidden = !pres.scelte.logo;
+    if (l === L.nome) $('#btn-togli-logo').hidden = !pres.scelte.logo;
   }
   $('#btn-foto-logo').addEventListener('click', () => $('#file-logo').click());
   $('#btn-togli-logo').addEventListener('click', () => { pres.scelte.logo = null; disegnaNome(); });
@@ -841,26 +863,15 @@
     esce() { ferma(L.nome); }
   };
 
-  /* 11 Fiducia e video */
-  $$('.btn-video').forEach(b => b.addEventListener('click', () => apriVideo(b.dataset.video, b)));
-  function apriVideo(src, da) {
-    const l = $('#lettore'), v = $('#video');
-    v.src = src; l.hidden = false;
-    const r = da.getBoundingClientRect(); const o = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
-    anima(l, [{ clipPath: `circle(0% at ${o})`, webkitClipPath: `circle(0% at ${o})` }, { clipPath: `circle(150% at ${o})`, webkitClipPath: `circle(150% at ${o})` }], { duration: 700 });
-    const p = v.play(); if (p && p.catch) p.catch(() => {});
-  }
-  function chiudiVideo() { const v = $('#video'); v.pause(); v.removeAttribute('src'); v.load(); $('#lettore').hidden = true; }
-  $('#lettore [data-chiudi]').addEventListener('click', chiudiVideo);
-  $('#video').addEventListener('ended', chiudiVideo);
-
-  /* 12 Adesso tocca a voi: il cliente conferma che si procede con l'ordine (i dati li prende Davide con la sua app) */
+  /* 10 Adesso tocca a voi: il cliente conferma che si procede con l'ordine (i dati li prende Davide con la sua app) */
   SCENE.passo = {
     entra(el) {
       const l = L.fine, btn = $('#btn-conferma');
       ferma(l); l.classList.remove('rossa'); el.classList.remove('confermato');
       btn.hidden = false; $('#conferma-grazie').hidden = true;
+      disegnaNome(l); // lo stesso nome o logo della scena «Il vostro nome»
       anima(l, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { delay: 300 });
+      anima($('.nome-stampa', l), [{ opacity: 0 }, { opacity: .85 }], { duration: MOTO.cinema, delay: 800 });
       anima(btn, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { delay: 900 });
       anima(l, [{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], { duration: 4200, delay: 1400, iterations: Infinity, easing: 'ease-in-out', fill: 'none' });
     },
@@ -1056,7 +1067,7 @@
     const el = $('#stato-offline');
     if (!('serviceWorker' in navigator) || !window.caches) { el.textContent = 'Offline non disponibile qui'; return; }
     try {
-      const pronti = await Promise.all(['app.js', 'video/flpit-video.mp4', 'img/stazione.jpg'].map(u => caches.match(u, { ignoreSearch: true })));
+      const pronti = await Promise.all(['app.js', 'audio/salva.wav', 'img/stazione.jpg'].map(u => caches.match(u, { ignoreSearch: true })));
       if (pronti.every(Boolean)) { el.textContent = 'Pronta offline'; el.classList.add('ok'); return; }
     } catch (e) {}
     el.textContent = 'Salvo per l\'offline…'; el.classList.remove('ok');

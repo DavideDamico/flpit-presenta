@@ -37,7 +37,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .btn-chiaro{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;
   background:var(--tavolo-2);color:var(--crema);font-weight:700;font-size:16px;transition:transform 120ms ease-out,background 280ms var(--entra)}
 .btn-link{color:var(--ambra);font-weight:700;min-height:44px;padding:0 6px}
-.btn-oro:active,.btn-chiaro:active,.tondo:active,.btn-video:active{transform:scale(.96)}
+.btn-oro:active,.btn-chiaro:active,.tondo:active{transform:scale(.96)}
 .campo{display:grid;gap:6px}
 .campo>span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--crema-3);font-weight:700}
 .campo small{text-transform:none;letter-spacing:0;font-weight:500}
@@ -100,7 +100,11 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .barra-logo{height:44px;padding:0 6px;display:flex;align-items:center;opacity:.9}
 .barra-logo .logo{height:24px}
 .avanzamento{flex:1;height:44px;display:flex;align-items:center;gap:5px}
-.avanzamento i{flex:1;height:3px;border-radius:2px;background:var(--filo);transition:background 280ms var(--entra)}
+.avanzamento i{flex:1;position:relative;height:3px;border-radius:2px;background:var(--filo);transition:background 280ms var(--entra)}
+.avanzamento b{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;color:color-mix(in srgb,var(--oro) 70%,var(--notte));opacity:.5;
+  font-weight:700;font-style:normal;font-size:var(--et,10px);line-height:1;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.avanzamento.stretta b{display:none;font-size:10px}
+.avanzamento.stretta i.ora b{display:block}
 .avanzamento i.fatto{background:color-mix(in srgb,var(--oro) 55%,var(--filo))}
 .avanzamento i.ora{background:var(--oro)}
 .barra-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--crema-2)}
@@ -246,7 +250,14 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .cameriere svg{width:calc(var(--cam) * .6);height:calc(var(--cam) * .6);stroke-width:2.2}
 
 /* ================= 06 Vantaggi ================= */
-.s-vantaggi{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:stretch;row-gap:clamp(16px,3vmin,32px)}
+.s-vantaggi{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:stretch;row-gap:clamp(16px,3vmin,32px)}
+/* orizzontale: 9 carte in 3 righe che si adattano all'altezza */
+@media (min-aspect-ratio:1/1){
+  .s-vantaggi{grid-template-rows:auto minmax(0,1fr)}
+  .s-vantaggi .testo{grid-row:1}
+  .s-vantaggi .carte{grid-row:2;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+  .s-vantaggi .carta{min-height:0}
+}
 .carte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vmin,18px);align-content:start;perspective:1200px}
 .carta{position:relative;min-height:clamp(120px,19vmin,190px);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 700ms var(--gira);text-align:left}
 .carta.girata{transform:rotateY(180deg)}
@@ -256,6 +267,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .faccia b{font-weight:800;font-size:clamp(19px,1.2vmin + 1vw,28px);line-height:1.08;text-transform:uppercase}
 .faccia.retro{transform:rotateY(180deg);background:var(--tavolo-3);align-content:center}
 .faccia.retro span{font-size:clamp(16px,1vmin + .8vw,21px);color:var(--crema);line-height:1.35}
+.faccia.retro strong{display:block;margin-top:.45em;color:var(--oro);font-weight:800}
 
 /* ================= 07 Atmosfera ================= */
 .s-atmosfera{--c:var(--ambra);--int:.85}
@@ -348,17 +360,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .chiudi-galleria{position:absolute;top:calc(var(--sicuro-su) + 14px);right:max(14px,var(--sicuro-dx));width:52px;height:52px;background:var(--tavolo-2);color:var(--crema)}
 .chiudi-galleria svg{width:26px;height:26px}
 
-/* ================= 11 Fiducia ================= */
-.s-fiducia{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-items:stretch;row-gap:clamp(14px,2.6vmin,28px)}
-.fiducia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vmin,18px);align-content:start}
-.punto{background:var(--tavolo-2);border-radius:22px;padding:clamp(14px,2vmin,22px);display:grid;gap:6px;align-content:start}
-.punto svg{color:var(--oro);width:32px;height:32px;stroke-width:1.6}
-.punto b{font-weight:800;font-size:clamp(18px,1vmin + .9vw,24px);text-transform:uppercase;line-height:1.1}
-.punto span{color:var(--crema-2);font-size:clamp(15px,.8vmin + .6vw,18px);line-height:1.35}
-.video-scelta{display:flex;gap:12px;flex-wrap:wrap}
-.btn-video{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 16px;border-radius:999px;background:var(--crema);color:var(--notte);font-weight:800;transition:transform 120ms ease-out}
-.btn-video:nth-child(2){background:var(--tavolo-2);color:var(--crema)}
-.btn-video svg{fill:currentColor;stroke:none}
 
 /* ================= 13 Passo ================= */
 .conferma{display:grid;justify-items:center;text-align:center;gap:clamp(16px,3vmin,28px)}
@@ -388,9 +389,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .prev-tot .grande{font-weight:800;font-size:34px;font-variant-numeric:tabular-nums}
 .prev-nota{margin:0;font-size:13px;color:var(--crema-3)}
 .prev-consiglio{margin:0;font-size:15px;color:var(--oro)}
-.lettore{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center}
-.lettore video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.chiudi-video{position:absolute;top:calc(var(--sicuro-su) + 12px);right:max(12px,var(--sicuro-dx));background:rgba(0,0,0,.5);color:#fff}
 .toast{position:fixed;z-index:70;left:50%;bottom:calc(var(--sicuro-giu) + 24px);transform:translateX(-50%);max-width:calc(100% - 32px);
   background:var(--crema);color:var(--notte);font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
@@ -405,8 +403,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .benv-lampada .lampada{--s:clamp(14px,min(3.7vh,7vw),44px)}
   .benv-centro{justify-items:center;justify-self:center;text-align:center}
   .benv-titolo{font-size:clamp(30px,8vw,72px)}
-  .s-vantaggi,.s-fiducia{grid-template-rows:auto minmax(0,1fr) auto}
-  .carte,.fiducia{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .carte{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;-webkit-overflow-scrolling:touch}
   .s-passo{grid-template-rows:auto minmax(0,1fr)}
   .numeri{grid-template-columns:1fr 1fr}
 }
@@ -420,9 +417,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .faccia{border-radius:18px;padding:14px}
   .faccia b{font-size:16px}
   .faccia.retro span{font-size:14px}
-  .punto{padding:12px;border-radius:16px}
-  .punto span{display:none}
-  .punto b{font-size:15px}
   .colori button{width:44px;height:44px}
   .bundle{flex-wrap:nowrap;gap:8px}
   .bundle button{flex:1 1 0;min-width:0;min-height:56px;padding:8px 4px}
