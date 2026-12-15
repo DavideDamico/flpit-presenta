@@ -62,8 +62,7 @@
     tocco: { f: ['tocco'], vol: .35 },                          // tocco su un dettaglio
     scelta: { f: ['scelta'], vol: .28 },                        // bundle scelto
     scompone: { f: ['scompone'], vol: .22 },                    // la lampada si scompone
-    impila: { f: ['impila'], vol: .4 },                         // dischi che si impilano
-    salva: { f: ['salva'], vol: .28 }                           // ordine confermato
+    impila: { f: ['impila'], vol: .4 }                          // dischi che si impilano
   };
   const FILE_SUONI = [...new Set(Object.values(SUONI).flatMap(s => s.f))];
   let actx = null; const buffer = {}, ultimo = {};
@@ -594,20 +593,20 @@
 
   /* 09 Vantaggi (con le garanzie della vecchia «Perché Flpit»): carte che si girano; il quarto testo, se c'è, chiude il retro in evidenza */
   const VANTAGGI = [
-    ['i-tempo', 'Meno attese', 'I clienti non devono cercare lo sguardo del cameriere: girano la lampada e basta.'],
-    ['i-staff', 'Meno giri a vuoto', 'Lo staff vede a colpo d\'occhio chi ha bisogno e va dritto al tavolo giusto.'],
+    ['i-tempo', 'Meno attese', 'I clienti non devono più cercare lo sguardo del cameriere.', 'Girano la lampada e basta.'],
+    ['i-staff', 'Meno giri a vuoto', 'Lo staff vede a colpo d\'occhio chi ha bisogno e va dritto al tavolo giusto.', 'Meno passi, servizio più veloce.'],
     ['i-tavolo', 'Tavoli che si liberano prima', 'Ordini e conto arrivano subito: il tavolo si libera prima.', 'Più tavoli serviti ogni giorno, più incasso.'],
-    ['i-luce', 'Atmosfera curata', 'Una luce calda su ogni tavolo, nel colore che preferite.'],
-    ['i-candela', 'Sostituisce candele e lumini', 'LED ricaricabile: si compra una volta, invece di ricomprare candele.'],
-    ['i-nowifi', 'Nessuna app, nessun Wi-Fi', 'Funziona da sola: niente da installare, niente da collegare.'],
+    ['i-luce', 'Atmosfera curata', 'Una luce calda su ogni tavolo, nel colore che preferite.', 'Ambiente più gradevole per il cliente.'],
+    ['i-candela', 'Niente candele, pile o cavi', 'Niente candele né pile da ricomprare. E con le lampade a cavo, 50 lampade sono 50 cavi da collegare ogni sera.', 'Qui basta impilarle sulla stazione.'],
+    ['i-nowifi', 'Nessuna app, nessun Wi-Fi', 'Funziona da sola: niente da installare, niente da collegare.', 'Zero stress per il cliente.'],
     // dalla vecchia scena «Perché Flpit» (unite da Davide; tolta «Progettata in Australia»)
-    ['i-scudo', 'Garanzia di un anno e supporto', 'Basta una foto o un breve video del problema: Flpit sostituisce il pezzo. E avete una persona di riferimento in Italia, anche dopo l\'acquisto.'],
-    ['i-camion', 'Circa 3 settimane, dogana inclusa', 'Dalla conferma dell\'ordine, logo compreso. La spedizione comprende già sdoganamento e dazi.'],
-    ['i-megafono', 'Un post per voi', 'Dopo l\'acquisto Flpit pubblica un post dedicato al vostro locale sul suo profilo principale: quasi 10.000 follower e quasi 10 milioni di visualizzazioni.']
+    ['i-scudo', 'Garanzia di un anno e supporto', 'Una foto o un video del problema e Flpit sostituisce il pezzo. In Italia avete una persona di riferimento, anche dopo l\'acquisto.', 'Non restate mai soli.'],
+    ['i-camion', 'Circa 3 settimane, dogana inclusa', 'Dalla conferma dell\'ordine alla consegna, logo compreso.', 'Nessun costo nascosto all\'arrivo: dogana e dazi sono già compresi.'],
+    ['i-megafono', 'Un post per voi', 'Dopo l\'acquisto Flpit dedica un post al vostro locale sul suo profilo: quasi 10.000 follower e quasi 10 milioni di visualizzazioni.', 'Una vetrina in più per il vostro locale.']
   ];
   $('#carte').innerHTML = VANTAGGI.map(v => `<button type="button" class="carta" data-no-swipe aria-label="${esc(v[1])}">
-      <span class="faccia"><svg><use href="#${v[0]}"/></svg><b>${esc(v[1])}</b></span>
-      <span class="faccia retro"><span>${esc(v[2])}${v[3] ? `<strong>${esc(v[3])}</strong>` : ''}</span></span></button>`).join('');
+      <span class="carta-in"><span class="faccia"><svg><use href="#${v[0]}"/></svg><b>${esc(v[1])}</b></span>
+      <span class="faccia retro"><span>${esc(v[2])}${v[3] ? `<strong>${esc(v[3])}</strong>` : ''}</span></span></span></button>`).join('');
   $('#carte').addEventListener('click', e => { const c = e.target.closest('.carta'); if (c) { c.classList.toggle('girata'); suona('carta'); } });
   SCENE.vantaggi = {
     entra(el) {
@@ -863,30 +862,18 @@
     esce() { ferma(L.nome); }
   };
 
-  /* 10 Adesso tocca a voi: il cliente conferma che si procede con l'ordine (i dati li prende Davide con la sua app) */
+  /* 10 Adesso tocca a voi: la lampada con il nome o il logo del locale (niente pulsanti: i dati li prende Davide con la sua app) */
   SCENE.passo = {
     entra(el) {
-      const l = L.fine, btn = $('#btn-conferma');
-      ferma(l); l.classList.remove('rossa'); el.classList.remove('confermato');
-      btn.hidden = false; $('#conferma-grazie').hidden = true;
+      const l = L.fine;
+      ferma(l); l.classList.remove('rossa');
       disegnaNome(l); // lo stesso nome o logo della scena «Il vostro nome»
       anima(l, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { delay: 300 });
       anima($('.nome-stampa', l), [{ opacity: 0 }, { opacity: .85 }], { duration: MOTO.cinema, delay: 800 });
-      anima(btn, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { delay: 900 });
       anima(l, [{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], { duration: 4200, delay: 1400, iterations: Infinity, easing: 'ease-in-out', fill: 'none' });
     },
     esce() { ferma(L.fine); }
   };
-  $('#btn-conferma').addEventListener('click', () => {
-    const el = scenaEl('passo'), l = L.fine, grazie = $('#conferma-grazie');
-    $('#btn-conferma').hidden = true; grazie.hidden = false; el.classList.add('confermato');
-    ferma(l);
-    anima(l, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'none' });
-    $$('.anelli-oro i', el).forEach((r, k) => anima(r, [{ opacity: .9, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(2.8)' }], { duration: 1600, delay: k * 260, fill: 'none' }));
-    anima(grazie, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { delay: 200 });
-    suona('salva');
-    if (pres && pres.diario) { pres.diario.conferma = true; segnaTempo(); }
-  });
 
   /* =====================================================================
      NAVIGAZIONE E GESTI
@@ -1067,7 +1054,7 @@
     const el = $('#stato-offline');
     if (!('serviceWorker' in navigator) || !window.caches) { el.textContent = 'Offline non disponibile qui'; return; }
     try {
-      const pronti = await Promise.all(['app.js', 'audio/salva.wav', 'img/stazione.jpg'].map(u => caches.match(u, { ignoreSearch: true })));
+      const pronti = await Promise.all(['app.js', 'audio/chiama.wav', 'img/stazione.jpg'].map(u => caches.match(u, { ignoreSearch: true })));
       if (pronti.every(Boolean)) { el.textContent = 'Pronta offline'; el.classList.add('ok'); return; }
     } catch (e) {}
     el.textContent = 'Salvo per l\'offline…'; el.classList.remove('ok');
